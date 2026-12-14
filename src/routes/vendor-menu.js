@@ -4,6 +4,7 @@ import { imageUpload, uploadToImgbb } from "../services/images.js";
 import { assertFreeSlot } from "../services/plan.js";
 import { categories, toMenuItem } from "../utils/menu.js";
 import { HttpError, requireText, toObjectId } from "../utils/http.js";
+import { cancelOpenOrders } from "../utils/orders.js";
 
 const router = Router();
 
@@ -101,10 +102,7 @@ router.patch("/:id/availability", async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
   const item = await findOwnItem(req);
-  await collections.orders.updateMany(
-    { itemId: item._id, status: "pending" },
-    { $set: { status: "rejected", respondedAt: new Date() } },
-  );
+  await cancelOpenOrders(item._id);
   await collections.menuItems.deleteOne({ _id: item._id });
   res.json({ message: "Menu item deleted." });
 });

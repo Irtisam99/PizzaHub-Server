@@ -2,6 +2,7 @@ import { Router } from "express";
 import { collections } from "../config/db.js";
 import { categories, toMenuItem } from "../utils/menu.js";
 import { escapeRegex, HttpError, queryText, toObjectId } from "../utils/http.js";
+import { cancelOpenOrders } from "../utils/orders.js";
 
 const router = Router();
 const statuses = ["pending", "approved", "rejected", "inactive"];
@@ -42,10 +43,7 @@ router.delete("/:id", async (req, res) => {
   const _id = toObjectId(req.params.id, "menu item");
   const result = await collections.menuItems.deleteOne({ _id });
   if (!result.deletedCount) throw new HttpError(404, "Menu item not found.");
-  await collections.orders.updateMany(
-    { itemId: _id, status: "pending" },
-    { $set: { status: "rejected", respondedAt: new Date() } },
-  );
+  await cancelOpenOrders(_id);
   res.json({ message: "Menu item deleted." });
 });
 
