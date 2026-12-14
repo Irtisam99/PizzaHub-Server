@@ -12,6 +12,7 @@ import statsRoutes from "./routes/stats.js";
 import adminUserRoutes from "./routes/admin-users.js";
 import adminMenuRoutes from "./routes/admin-menu.js";
 import adminTransactionRoutes from "./routes/admin-transactions.js";
+import subscriptionRoutes from "./routes/subscription.js";
 // route imports
 
 const app = express();
@@ -40,6 +41,7 @@ app.use("/api/admin", verifyToken, requireRole("admin"));
 app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/admin/menu-items", adminMenuRoutes);
 app.use("/api/admin/transactions", adminTransactionRoutes);
+app.use("/api/subscription", subscriptionRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
