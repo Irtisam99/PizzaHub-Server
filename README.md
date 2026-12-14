@@ -4,7 +4,7 @@ Express and MongoDB REST API for [PizzaHub](https://github.com/Irtisam99/PizzaHu
 
 ## Links
 
-- Live site: _add after deployment_
+- Live site: https://pizzahub-steel.vercel.app
 - Client repository: https://github.com/Irtisam99/PizzaHub
 - Server repository: https://github.com/Irtisam99/PizzaHub-Server
 
