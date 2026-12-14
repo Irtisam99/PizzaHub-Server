@@ -14,7 +14,6 @@ import adminMenuRoutes from "./routes/admin-menu.js";
 import adminTransactionRoutes from "./routes/admin-transactions.js";
 import subscriptionRoutes from "./routes/subscription.js";
 import webhookRoutes from "./routes/webhook.js";
-// route imports
 
 const app = express();
 
@@ -24,7 +23,7 @@ app.use(async (req, res, next) => {
   next();
 });
 
-// pre-body routes
+// The webhook is mounted before the JSON parser because it needs the raw body.
 app.use("/api/stripe/webhook", webhookRoutes);
 app.use(express.json({ limit: "100kb" }));
 
@@ -32,7 +31,7 @@ app.get("/", (req, res) => {
   res.json({ service: "PizzaHub API", status: "running" });
 });
 
-// routes
+// API routes
 app.use("/api/menu-items", menuRoutes);
 app.use("/api/vendor", verifyToken, requireRole("vendor"));
 app.use("/api/vendor/menu-items", vendorMenuRoutes);
