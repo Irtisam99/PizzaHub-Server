@@ -14,7 +14,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "dev": "node --watch index.js",
+    "make-admin": "node scripts/make-admin.js"
   },
   "keywords": [],
   "author": "",
