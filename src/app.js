@@ -1,0 +1,28 @@
+import cors from "cors";
+import express from "express";
+import { ensureIndexes } from "./config/db.js";
+import { env } from "./config/env.js";
+import { errorHandler, notFound } from "./middleware/error.js";
+// route imports
+
+const app = express();
+
+app.use(cors({ origin: env.clientUrl }));
+// pre-body routes
+app.use(express.json({ limit: "100kb" }));
+
+app.use(async (req, res, next) => {
+  await ensureIndexes();
+  next();
+});
+
+app.get("/", (req, res) => {
+  res.json({ service: "PizzaHub API", status: "running" });
+});
+
+// routes
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
