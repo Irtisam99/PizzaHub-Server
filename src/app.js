@@ -10,6 +10,7 @@ import orderRoutes from "./routes/orders.js";
 import vendorOrderRoutes from "./routes/vendor-orders.js";
 import statsRoutes from "./routes/stats.js";
 import adminUserRoutes from "./routes/admin-users.js";
+import adminMenuRoutes from "./routes/admin-menu.js";
 // route imports
 
 const app = express();
@@ -36,6 +37,7 @@ app.use("/api/vendor/orders", vendorOrderRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/admin", verifyToken, requireRole("admin"));
 app.use("/api/admin/users", adminUserRoutes);
+app.use("/api/admin/menu-items", adminMenuRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
