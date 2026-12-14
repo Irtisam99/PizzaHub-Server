@@ -8,6 +8,7 @@ import { requireRole, verifyToken } from "./middleware/auth.js";
 import vendorMenuRoutes from "./routes/vendor-menu.js";
 import orderRoutes from "./routes/orders.js";
 import vendorOrderRoutes from "./routes/vendor-orders.js";
+import statsRoutes from "./routes/stats.js";
 // route imports
 
 const app = express();
@@ -31,6 +32,7 @@ app.use("/api/vendor", verifyToken, requireRole("vendor"));
 app.use("/api/vendor/menu-items", vendorMenuRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/vendor/orders", vendorOrderRoutes);
+app.use("/api/stats", statsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
