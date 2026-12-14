@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { collections } from "../config/db.js";
 import { env } from "../config/env.js";
+import { downgradeVendor } from "../services/plan.js";
 import { HttpError, toObjectId } from "../utils/http.js";
 
 const jwks = createRemoteJWKSet(new URL(`${env.clientUrl}/api/auth/jwks`));
@@ -26,6 +27,15 @@ export async function verifyToken(req, res, next) {
   const user = await collections.users.findOne({ _id: toObjectId(payload.sub, "user") });
   if (!user) throw new HttpError(401, "This account no longer exists.");
   if (user.isBlocked) throw new HttpError(403, "Your account has been blocked.");
+
+  const expired =
+    user.subscriptionPlan === "premium" &&
+    user.subscriptionExpiresAt &&
+    new Date(user.subscriptionExpiresAt) <= new Date();
+  if (expired) {
+    await downgradeVendor(user._id);
+    user.subscriptionPlan = "free";
+  }
 
   req.user = user;
   next();
