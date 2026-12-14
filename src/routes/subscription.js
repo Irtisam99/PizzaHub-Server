@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { env } from "../config/env.js";
 import { requireRole, verifyToken } from "../middleware/auth.js";
-import { applyCheckoutSession, stripe } from "../services/subscription.js";
+import { applyCheckoutSession, stripe, syncSubscription } from "../services/subscription.js";
 import { isPremium } from "../utils/menu.js";
 import { HttpError } from "../utils/http.js";
 
@@ -61,6 +61,18 @@ router.post("/verify", async (req, res) => {
   if (session.status === "open") return res.json({ activated: false });
 
   res.json({ activated: await applyCheckoutSession(session) });
+});
+
+// Premium stays until the paid period ends.
+router.post("/cancel", async (req, res) => {
+  if (!isPremium(req.user) || !req.user.stripeSubscriptionId) {
+    throw new HttpError(409, "There is no active subscription to cancel.");
+  }
+  const subscription = await stripe().subscriptions.update(req.user.stripeSubscriptionId, {
+    cancel_at_period_end: true,
+  });
+  await syncSubscription(subscription);
+  res.json({ ...view(req.user), cancelAtPeriodEnd: true });
 });
 
 export default router;
