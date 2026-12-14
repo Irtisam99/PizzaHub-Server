@@ -13,18 +13,20 @@ import adminUserRoutes from "./routes/admin-users.js";
 import adminMenuRoutes from "./routes/admin-menu.js";
 import adminTransactionRoutes from "./routes/admin-transactions.js";
 import subscriptionRoutes from "./routes/subscription.js";
+import webhookRoutes from "./routes/webhook.js";
 // route imports
 
 const app = express();
 
 app.use(cors({ origin: env.clientUrl }));
-// pre-body routes
-app.use(express.json({ limit: "100kb" }));
-
 app.use(async (req, res, next) => {
   await ensureIndexes();
   next();
 });
+
+// pre-body routes
+app.use("/api/stripe/webhook", webhookRoutes);
+app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (req, res) => {
   res.json({ service: "PizzaHub API", status: "running" });
