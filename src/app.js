@@ -1,6 +1,6 @@
 import cors from "cors";
 import express from "express";
-import { ensureIndexes } from "./config/db.js";
+import { client, ensureIndexes } from "./config/db.js";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import menuRoutes from "./routes/menu.js";
@@ -19,6 +19,8 @@ const app = express();
 
 app.use(cors({ origin: env.clientUrl }));
 app.use(async (req, res, next) => {
+  // Reconnects if an earlier attempt left the driver closed; otherwise a no-op.
+  await client.connect();
   await ensureIndexes();
   next();
 });
