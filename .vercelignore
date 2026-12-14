@@ -1,0 +1,2 @@
+# The Vercel CLI uploads the folder, so keep local secrets out of it.
+.env*
