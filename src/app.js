@@ -3,6 +3,7 @@ import express from "express";
 import { ensureIndexes } from "./config/db.js";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error.js";
+import menuRoutes from "./routes/menu.js";
 // route imports
 
 const app = express();
@@ -21,6 +22,7 @@ app.get("/", (req, res) => {
 });
 
 // routes
+app.use("/api/menu-items", menuRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
